@@ -107,13 +107,102 @@ O simulador conhece a localização de todos os itens desde o início. O Gemini 
 
 Durante a execução, compare o relato do agente com as entregas registradas pelo simulador.
 
+## Como uma LLM consegue controlar o robô?
+
+Imagine que o Gemini respondeu com a frase “Vou até o almoxarifado buscar o sensor”. **Onde está o robô agora?**
+
+Se ele começou na base e tudo o que aconteceu foi essa resposta, continua na base. Para mudar de posição, alguma parte do programa precisa executar `lab.mover_para("almoxarifado")`. Vamos descobrir como a missão escrita em português pode levar a essa chamada em Python.
+
+### O que o Gemini recebe?
+
+Uma **LLM** (*Large Language Model*, ou modelo de linguagem de grande escala) é um modelo treinado com grandes volumes de dados para prever a próxima unidade de texto, chamada *token*, a partir do contexto. Um token pode ser uma palavra, parte dela ou um sinal de pontuação. Ao gerar uma sequência de tokens, o modelo pode produzir tanto uma resposta em português quanto um pedido estruturado para usar uma ferramenta.
+
+No nosso agente, o contexto inclui a missão, as instruções, as ferramentas disponíveis e as mensagens trocadas até aquele momento. Se uma consulta revelou que o sensor está no almoxarifado, o Gemini pode usar essa informação na próxima rodada. Ele não consegue abrir o objeto `lab` e ler `lab.posicao` por conta própria.
+
+### Como uma função vira ferramenta?
+
+Abra [`ferramentas.py`](ferramentas.py) e procure `mover_para` dentro de `criar_ferramentas(lab)`. Vamos reproduzir essa ferramenta isoladamente. Na pasta `robo-laboratorio`, abra o interpretador Python do ambiente virtual e execute os blocos desta seção na mesma sessão. Esse experimento funciona sem chave de API.
+
+```python
+from langchain.tools import tool
+from laboratorio import Laboratorio
+
+lab = Laboratorio()
+
+@tool
+def mover_para(local: str) -> dict:
+    """Vá diretamente a base, almoxarifado, camara_fria ou bancada."""
+    return lab.mover_para(local)
+
+```
+
+O decorador `@tool` transforma a função em uma ferramenta do LangChain. Confira o que o framework conseguiu extrair do código.
+
+```python
+print(mover_para.name)
+print(mover_para.description)
+print(mover_para.args)
+```
+
+- O nome `mover_para` identifica a ação.
+- A descrição entre aspas triplas explica para que ela serve e quais destinos usar.
+- A anotação `local: str` indica que a ferramenta espera um argumento chamado `local`, em formato de texto.
+
+Repare que `"cozinha"` também é um texto. **Quem verifica se esse destino existe no laboratório?**
+
+### Do pedido à execução
+
+O nome *tool calling* se refere ao mecanismo pelo qual o modelo solicita uma ferramenta e fornece seus argumentos. Se o Gemini decidir buscar o sensor, o pedido pode ter esta forma simplificada.
+
+```json
+{
+  "name": "mover_para",
+  "args": {"local": "almoxarifado"}
+}
+```
+
+No agente completo, `create_agent` recebe o modelo e as ferramentas. Durante a execução, o LangChain identifica a ferramenta solicitada pelo nome, passa os argumentos para ela e devolve o resultado ao Gemini como uma mensagem. Por enquanto, vamos fazer a chamada manualmente com `invoke` para ver o instante em que o estado muda.
+
+```python
+pedido = {"local": "almoxarifado"}
+print(lab.posicao)
+observacao = mover_para.invoke(pedido)
+print(observacao)
+print(lab.posicao)
+```
+
+Confira a posição antes e depois da chamada.
+
+```text
+base
+{'sucesso': True, 'mensagem': 'Robô em almoxarifado.', 'dados': {'posicao': 'almoxarifado'}}
+almoxarifado
+```
+
+Agora tente um destino inexistente. Antes de executar, aposte em qual posição vai aparecer na última linha.
+
+```python
+print(mover_para.invoke({"local": "cozinha"}))
+print(lab.posicao)
+```
+
+A ferramenta aceita o texto e encaminha o pedido. É o método `Laboratorio.mover_para` que verifica os locais válidos, recusa o movimento e mantém o robô no almoxarifado. A resposta traz os destinos disponíveis.
+
+### Onde entra o ReAct?
+
+No experimento, você escolheu os argumentos e leu as respostas. No agente completo, o Gemini escolhe o que solicitar, o LangChain executa a ferramenta e o simulador produz a observação. Essa observação volta ao contexto da próxima decisão. É assim que o ciclo ReAct se repete.
+
+**Depois da tentativa de ir à cozinha, o que mudou no estado do laboratório? E o que mudou nas informações disponíveis para o agente?**
+
+Digite `exit()` para voltar ao terminal. Nos próximos exercícios, você vai usar o mesmo padrão de `mover_para` para que o agente possa consultar a ficha de um item e pedir uma coleta.
+
 ## Roteiro de 120 minutos
 
 | Tempo | Trabalho | Como conferir |
 |---|---|---|
 | 0–15 min | Use a branch `atividade`, siga o README e execute os testes sem chave. | Os dez testes do laboratório passam. Localize os dois exercícios de ferramentas que falham. |
 | 15–30 min | Compare o robô com um agente de busca da disciplina. | Relacione `concluida()` a `is_goal()`. Como explorar sucessores hipotéticos difere de mover o robô? |
-| 30–45 min | Leia `consultar_estado` e `mover_para`. Observe o decorador, os tipos e a descrição. | Qual informação o Gemini precisa para pedir uma ação? Quem executa a função? |
+| 30–45 min | Faça o experimento de [chamada de ferramenta](#como-uma-llm-consegue-controlar-o-robô) com os dois destinos. | Qual informação o Gemini precisa para pedir uma ação? Quem executa a função? |
 | 45–65 min | Em `ferramentas.py`, complete `consultar_item` e `recolher`. Use `@tool`, documente os nomes válidos e delegue ao mesmo laboratório. | Execute a consulta abaixo e rode os testes. Os dois testes de ferramentas devem passar. |
 | 65–85 min | Em `agente.py`, escreva as instruções e use `create_agent` com o modelo fornecido, as ferramentas de `lab`, o texto em `system_prompt` e os dois middlewares. | Oriente consultas, uma ação por rodada, correção de recusas e conferência final. Deixe a ordem das viagens livre. Rode os 21 testes. |
 | 85–105 min | Execute a missão padrão. Depois peça a ordem inversa de entrega. Se houver tempo, peça transporte simultâneo dos dois materiais. | Confira a ordem dos depósitos. Explique por que o transporte simultâneo é inviável e como o agente reagiu. |
