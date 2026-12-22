@@ -1,6 +1,25 @@
 # Plantão no laboratório
 
-## Introdução
+## Lembra do aspirador de pó?
+
+Imagine que o aspirador está no quarto da esquerda e que os dois quartos estão sujos. Ele pode limpar o quarto onde está ou ir para a direita. Quando a gente chamava `successors()` na aiGymInsper, **o aspirador já saía limpando o quarto?**
+
+Dá uma olhada no trecho que representa a ação de limpar, dentro de [`AspiradorPo.successors()` no repositório do Insper](https://github.com/Insper/ai_gym/blob/main/tests/AspiradorPo.py#L14-L26).
+
+```python
+if self.posicao_robo == 'ESQ':
+    successors.append(AspiradorPo("limpar",self.posicao_robo,'LIMPO',self.situacao_dir))
+else:
+    successors.append(AspiradorPo('limpar',self.posicao_robo,self.situacao_esq,'LIMPO'))
+```
+
+Repare no `AspiradorPo(...)` dentro do `append`. Ele cria **outro estado**. No nosso exemplo, o aspirador continua à esquerda, o quarto esquerdo aparece limpo e o direito continua sujo. O estado original ainda representa os dois quartos sujos. Isso permite explorar também o que aconteceria se o aspirador fosse para a direita primeiro.
+
+Quem escolhe qual nó explorar a seguir é a estratégia de busca. A busca em largura prioriza os nós de menor profundidade. O A* leva em conta o custo acumulado e uma estimativa do custo que falta até a meta.
+
+E lembra de `is_goal()`? Na versão do aspirador que acabamos de ver, os dois quartos precisam estar limpos **e** o aspirador precisa estar à esquerda. Guarde essa ideia de conferir a meta no estado do ambiente. Vamos usá-la de novo daqui a pouco.
+
+## Do aspirador ao robô de laboratório
 
 Imagine que você está de plantão em um laboratório e recebe o seguinte pedido da equipe de análise.
 
@@ -17,26 +36,53 @@ Quem vai buscar os materiais é um robô. Ele começa na base, ao lado de um sup
 
 O robô tem dois espaços de carga. O sensor ocupa os dois. A amostra ocupa um, mas precisa viajar no suporte para se manter refrigerada. O suporte ocupa o outro espaço.
 
-**Antes de abrir o código, o que você faria primeiro?** Pegaria o suporte que está ao lado do robô ou seguiria direto para o almoxarifado? Escolha uma opção e pense em como ela afeta a primeira viagem.
+**O que você faria primeiro?** Pegaria o suporte que está ao lado do robô ou seguiria direto para o almoxarifado? Escolha uma opção e pense em como ela afeta a primeira viagem.
 
 Nesta atividade, você vai construir um agente que decide como cumprir essa missão. Ao final, você deverá conseguir conectar as ferramentas do robô ao agente, explicar o ciclo ReAct e identificar uma observação que influenciou uma decisão.
 
-## Da busca com a aiGymInsper ao ReAct
+## Quem escolhe a próxima ação?
 
-Lembra de como a gente começava um problema de busca na disciplina? Antes de escolher entre busca em largura e A*, precisávamos definir como representar um estado, quais ações geravam novos estados e como reconhecer que a meta tinha sido alcançada.
+Se modelássemos o laboratório com a aiGymInsper, poderíamos gerar um sucessor em que o robô pegou o suporte e outro em que ele foi direto ao almoxarifado. Agora veja a linha de [`Laboratorio.recolher()`](laboratorio.py#L57-L73) que roda quando a coleta é autorizada.
 
-Vamos aplicar essas mesmas perguntas ao robô. Suponha que ele esteja na base com o inventário vazio. Entre os estados que `successors()` poderia gerar na aiGymInsper, vamos considerar dois.
+```python
+self.locais[item] = "robo"
+```
 
-- Em um deles, o robô continua na base e carrega o suporte.
-- Em outro, o robô está no almoxarifado com o inventário vazio.
+Aqui a operação altera o laboratório em uso. Se o robô recolher o suporte e seguir para o almoxarifado, vai chegar lá com apenas um espaço livre. **O que acontece se ele tentar recolher o sensor nesse momento?**
 
-O algoritmo de busca pode explorar as duas possibilidades sem mover o robô. Já no nosso laboratório, quando o agente executa `recolher("suporte")` com sucesso, o suporte passa a ocupar um espaço. Se o robô for buscar o sensor em seguida, vai precisar liberar esse espaço antes da coleta.
+Nesta atividade, quem escolhe a próxima ação é o Gemini, um modelo de linguagem (LLM, na sigla em inglês). Ele recebe a missão, as descrições das ferramentas e o histórico da execução. As ferramentas são funções Python que permitem consultar o ambiente ou pedir que o robô faça algo.
 
-### Quem escolhe a próxima ação?
+O **ReAct** combina raciocínio e ação (*reasoning* e *acting*). O agente usa as informações disponíveis para escolher uma ação, recebe o resultado como observação e pode rever a próxima decisão. O **LangChain** coordena esse ciclo. Ele encaminha a solicitação à função Python correspondente e devolve o resultado ao modelo.
 
-Na busca em largura, o algoritmo expande primeiro os nós de menor profundidade. No A*, o custo acumulado e uma estimativa do custo restante orientam a escolha. Aqui, um **modelo de linguagem** (LLM, na sigla em inglês), o Gemini, recebe a missão, as descrições das ferramentas e o histórico da execução. A cada rodada, ele pode solicitar uma ferramenta ou apresentar uma resposta final.
+### Dois caminhos para tomar decisões
 
-O **ReAct** combina raciocínio e ação (*reasoning* e *acting*). O agente usa as informações disponíveis para escolher uma ação, recebe o resultado como observação e pode rever sua próxima decisão. O **LangChain** é o framework que coordena esse ciclo. Ele encaminha a solicitação à função Python correspondente e devolve o resultado ao modelo.
+```mermaid
+flowchart LR
+    subgraph busca["Busca em largura com a aiGymInsper"]
+        direction TB
+        A["Estado inicial na fila"] --> B["Retirar o próximo nó"]
+        B --> C{"Atingiu a meta?"}
+        C -->|Sim| D["Retornar o plano"]
+        C -->|Não| E["Gerar sucessores e atualizar a fila"]
+        E --> F{"Há nós na fila?"}
+        F -->|Sim| B
+        F -->|Não| G["Encerrar sem solução"]
+    end
+    subgraph react["ReAct com LangChain"]
+        direction TB
+        H["Missão e ferramentas"] --> I["Gemini avalia as informações disponíveis"]
+        I --> J{"Pediu uma ferramenta?"}
+        J -->|Sim| K["LangChain executa a função"]
+        K --> L["Laboratório devolve uma observação"]
+        L --> I
+        J -->|Não| M["Exibir a resposta final"]
+        M --> N["Conferir as entregas no simulador"]
+    end
+```
+
+Repare no que faz cada ciclo terminar. Na busca, encontrar um estado que satisfaz a meta permite devolver um plano. No ReAct, o modelo pode encerrar a conversa mesmo com entregas pendentes. É por isso que o programa confere `concluida()` no final.
+
+### O que uma observação pode mudar?
 
 Veja um trecho resumido de uma execução real do robô.
 
@@ -59,7 +105,7 @@ A primeira consulta foi recusada. A posição e a carga do robô continuaram igu
 
 O simulador conhece a localização de todos os itens desde o início. O Gemini só recebe o que aparece nas mensagens, incluindo os resultados de `consultar_estado()` e `consultar_item()`. Essas consultas funcionam como percepções do agente.
 
-Quando o modelo envia uma resposta final, o ciclo termina. Para saber se a missão deu certo, o programa ainda precisa consultar `concluida()`. Durante a execução, compare o relato do agente com as entregas registradas pelo simulador.
+Durante a execução, compare o relato do agente com as entregas registradas pelo simulador.
 
 ## Roteiro de 120 minutos
 
