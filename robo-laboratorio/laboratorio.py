@@ -31,8 +31,7 @@ class Laboratorio:
         return sum(PESOS[item] for item in self.inventario)
 
     def cabe(self, item):
-        # TODO 1: verifique se a nova carga respeita o limite.
-        return True  # Provisório, aceita até cargas acima do limite.
+        return self.ocupada + PESOS[item] <= self.capacidade
 
     def concluida(self):
         return {"sensor", "amostra"} <= self.entregues

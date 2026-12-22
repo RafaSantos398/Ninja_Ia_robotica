@@ -16,11 +16,18 @@ from laboratorio import Laboratorio
 
 
 class TestFerramentas(unittest.TestCase):
+    def test_consultar_item(self):
+        lab = Laboratorio()
+        consulta = criar_ferramentas(lab)[1]
+        self.assertTrue(hasattr(consulta, "invoke"), "Adicione @tool em consultar_item")
+        for item in ("sensor", "amostra", "suporte", "inexistente"):
+            self.assertEqual(consulta.invoke({"item": item}), lab.consultar_item(item))
+
     def test_mesmo_laboratorio(self):
         lab = Laboratorio()
         ferramentas = criar_ferramentas(lab)
-        if not hasattr(ferramentas[1], "invoke"):
-            self.skipTest("Aguardando a implementação de consultar_item")
+        for ferramenta in ferramentas:
+            self.assertTrue(hasattr(ferramenta, "invoke"), f"Confira @tool em {ferramenta}")
         fs = {f.name: f for f in ferramentas}
         self.assertEqual(len(fs), 5)
         sensor = {"item": "sensor"}
@@ -69,7 +76,7 @@ class TestAgente(unittest.TestCase):
             self.assertTrue(pedido["model"].endswith("gemini-3.5-flash-lite"))
         return codigo, saida.getvalue(), lab, pedidos
 
-    @patch("agente.sleep")
+    @patch("middleware.sleep")
     def test_recupera_sem_repetir_coleta(self, pausa):
         codigo, texto, lab, pedidos = self.rodar([
             [("recolher", {"item": "suporte"})],
@@ -81,14 +88,14 @@ class TestAgente(unittest.TestCase):
         self.assertEqual(pedidos[1]["contents"], pedidos[3]["contents"])
         self.assertEqual([c.args[0] for c in pausa.call_args_list], [3, 6])
 
-    @patch("agente.sleep")
+    @patch("middleware.sleep")
     def test_limite_temporario(self, pausa):
         erro = ClientError(429, {"error": {"details": [{"retryDelay": "17s"}]}})
         codigo, texto, _, _ = self.rodar([erro, []])
         self.assertEqual(codigo, 3, texto)
         pausa.assert_called_once_with(18)
 
-    @patch("agente.sleep")
+    @patch("middleware.sleep")
     def test_cota_diaria(self, pausa):
         erro = ClientError(429, {"error": {"message": "RequestsPerDay, retry in 15s"}})
         codigo, texto, _, _ = self.rodar([erro])
@@ -96,14 +103,14 @@ class TestAgente(unittest.TestCase):
         self.assertIn("verifique a cota", texto)
         pausa.assert_not_called()
 
-    @patch("agente.sleep")
+    @patch("middleware.sleep")
     def test_esgota_tentativas(self, pausa):
         codigo, texto, _, _ = self.rodar([ServerError(503, {}) for _ in range(4)])
         self.assertEqual(codigo, 1)
         self.assertIn("Tentativas esgotadas", texto)
         self.assertEqual(pausa.call_count, 3)
 
-    @patch("agente.sleep")
+    @patch("middleware.sleep")
     def test_nao_repete_erro_de_cliente(self, pausa):
         for status in (400, 403, 429):
             with self.subTest(status=status):

@@ -2,7 +2,7 @@
 
 Um robô precisa abastecer uma bancada sem violar as condições de transporte. O objetivo é conectar ferramentas a um agente e explicar uma decisão com base no registro de execução. Leia [a atividade](atividade.md) antes de começar.
 
-A branch `main` contém os exercícios. A branch `solucao` contém a referência completa. No Git, salve seu trabalho antes de trocar de branch. Os comandos abaixo partem de `robo-laboratorio`.
+A branch `main` contém o projeto completo. Para fazer os exercícios, use `git switch atividade`. No Git, salve seu trabalho antes de trocar de branch. Os comandos abaixo partem de `robo-laboratorio`.
 
 ## Preparação
 
@@ -11,7 +11,7 @@ Use Python 3.12 (testado com CPython 3.12.16), terminal e internet para instalar
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
 No Linux ou macOS, use
@@ -20,7 +20,7 @@ No Linux ou macOS, use
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-cp .env.example .env
+test -f .env || cp .env.example .env
 ```
 
 Nos comandos seguintes, no Windows substitua `python` por `.\.venv\Scripts\python.exe` ou ative o ambiente com `.\.venv\Scripts\Activate.ps1`.
@@ -32,11 +32,11 @@ python -m unittest discover -s tests -v
 python -c "from laboratorio import Laboratorio; print(Laboratorio().consultar_estado())"
 ```
 
-Apenas os testes de capacidade devem falhar na versão inicial. O simulador e esses testes usam a biblioteca padrão. Confira a base, a carga zero e a lista vazia de entregas.
+Na `main`, os 21 testes devem passar. No início da `atividade`, dois testes apontam as ferramentas pendentes e nove aguardam as instruções do agente. Confira a base, a carga zero e a lista vazia de entregas.
 
 ## Missão com modelo
 
-Após completar os exercícios de código, edite o arquivo local `.env` e preencha `GOOGLE_API_KEY=` com sua [chave de API](https://aistudio.google.com/apikey). Não compartilhe esse arquivo. Cada rodada do modelo pode gerar custos. Confira o acesso e a cota do modelo no Google AI Studio. A variável GEMINI_API_KEY também é aceita. O texto da missão e as observações são enviados ao Google Gemini. Use apenas dados fictícios.
+Na versão completa ou após os exercícios, edite o arquivo local `.env` e preencha `GOOGLE_API_KEY=` com sua [chave de API](https://aistudio.google.com/apikey). Não compartilhe esse arquivo. Cada rodada do modelo pode gerar custos. Confira o acesso e a cota do modelo no Google AI Studio. A variável GEMINI_API_KEY também é aceita. O texto da missão e as observações são enviados ao Google Gemini. Use apenas dados fictícios.
 
 ```bash
 python main.py
@@ -56,6 +56,7 @@ Compare a resposta com a última linha do simulador. Códigos de saída 0 (concl
 - `laboratorio.py` guarda o estado e valida cada operação. A posição de um item a bordo é `robo`. Inventário e carga são calculados a partir das localizações.
 - `ferramentas.py` expõe cinco operações com descrições e argumentos tipados. As funções capturam o mesmo laboratório.
 - `agente.py` usa [create_agent](https://docs.langchain.com/oss/python/langchain/agents) e [ChatGoogleGenerativeAI](https://docs.langchain.com/oss/python/integrations/chat/google_generative_ai). Escolhemos Gemini 3.5 Flash-Lite pelo suporte nativo a chamadas estruturadas de ferramentas. O limite de 48 passos do grafo inclui etapas do modelo e das ferramentas.
+- `middleware.py` recupera chamadas temporariamente indisponíveis e bloqueia lotes de ações.
 - `main.py` cria uma instância por missão, acompanha [atualizações do agente](https://docs.langchain.com/oss/python/langchain/streaming) e consulta o simulador para verificar o resultado.
 
 ## Se algo der errado

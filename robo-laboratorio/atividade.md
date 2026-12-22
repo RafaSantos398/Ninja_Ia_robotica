@@ -18,17 +18,18 @@ Por exemplo, se a ficha indicar peso 2 e o estado mostrar apenas um espaço livr
 
 | Tempo | Trabalho | Como conferir |
 |---|---|---|
-| 0–15 min | Siga o README e rode os dois comandos sem chave. Localize o estado inicial e as falhas esperadas. | Explique a diferença entre posição do robô e localização de um item. |
-| 15–35 min | Complete apenas `cabe` em laboratorio.py. Considere carga atual, peso adicional e capacidade. | Rode a suíte. O limite exato deve ser aceito e o excesso recusado. |
-| 35–55 min | Implemente `consultar_item` em ferramentas.py. Use o decorador, a assinatura tipada e uma descrição com os nomes aceitos. Delegue a consulta ao laboratório. | Execute a verificação abaixo para sensor e depois para um nome inexistente. |
-| 55–80 min | Em agente.py, registre as cinco ferramentas da mesma instância e escreva as instruções. Oriente a consultar dados, agir uma vez por rodada, adaptar-se a recusas e conferir entregas antes de relatar. | Revise se as instruções deixam o modelo escolher a ordem das viagens. |
-| 80–105 min | Execute a missão padrão e depois repita acrescentando “Entregue o sensor antes da amostra”. Se essa já foi a ordem, peça a ordem inversa. | Compare a ordem dos depósitos e as entregas finais. |
-| 105–120 min | Responda às perguntas com trechos dos dois registros. | Separe o que foi observado das suas interpretações. |
+| 0–15 min | Use a branch `atividade`, siga o README e execute os testes sem chave. | Os dez testes do laboratório passam. Localize os dois exercícios de ferramentas que falham. |
+| 15–30 min | Compare o robô com um agente de busca da disciplina. | Relacione `concluida()` a `is_goal()`. Como explorar sucessores hipotéticos difere de mover o robô? |
+| 30–45 min | Leia `consultar_estado` e `mover_para`. Observe o decorador, os tipos e a descrição. | Qual informação o Gemini precisa para pedir uma ação? Quem executa a função? |
+| 45–65 min | Em `ferramentas.py`, complete `consultar_item` e `recolher`. Use `@tool`, documente os nomes válidos e delegue ao mesmo laboratório. | Execute a consulta abaixo e rode os testes. Os dois testes de ferramentas devem passar. |
+| 65–85 min | Em `agente.py`, escreva as instruções e use `create_agent` com o modelo fornecido, as ferramentas de `lab`, o texto em `system_prompt` e os dois middlewares. | Oriente consultas, uma ação por rodada, correção de recusas e conferência final. Deixe a ordem das viagens livre. Rode os 21 testes. |
+| 85–105 min | Execute a missão padrão. Depois peça a ordem inversa de entrega. Se houver tempo, peça transporte simultâneo dos dois materiais. | Confira a ordem dos depósitos. Explique por que o transporte simultâneo é inviável e como o agente reagiu. |
+| 105–120 min | Responda às perguntas com trechos das duas execuções. | Separe as observações das suas interpretações. |
 
 ### Verificação da ferramenta
 
 ```bash
-python -c "from laboratorio import Laboratorio; from ferramentas import criar_ferramentas; fs = {f.name:f for f in criar_ferramentas(Laboratorio())}; print(fs['consultar_item'].invoke({'item':'sensor'}))"
+python -c "from laboratorio import Laboratorio; from ferramentas import criar_ferramentas; fs = {f.name:f for f in criar_ferramentas(Laboratorio()) if hasattr(f,'name')}; print(fs['consultar_item'].invoke({'item':'sensor'}))"
 ```
 
 O sensor deve constar no almoxarifado, pesar duas unidades e estar pendente. Um nome inexistente deve retornar sucesso falso.
@@ -46,4 +47,4 @@ Em cada execução, anote uma chamada com argumentos, o resultado, a ação segu
 7. A missão foi concluída em cada tentativa? Que evidência confirma isso? A ordem pedida foi respeitada?
 8. Qual a diferença entre atingir o objetivo e minimizar ações? Compare as contagens. Duas tentativas não demonstram que uma solução é ótima.
 
-**Critérios de conclusão.** Entregue os três arquivos editados, os dez testes passando, a consulta funcionando e a análise das duas execuções. Se uma tentativa falhar, identifique a última observação útil e proponha uma correção. Não atribua sucesso sem evidência das duas entregas.
+**Critérios de conclusão.** Entregue os dois arquivos editados, os 21 testes passando sem saltos, a consulta funcionando e a análise das duas execuções. Se uma tentativa falhar, identifique a última observação útil e proponha uma correção. Não atribua sucesso sem evidência das duas entregas.

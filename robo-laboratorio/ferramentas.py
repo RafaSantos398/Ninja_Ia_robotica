@@ -7,9 +7,10 @@ def criar_ferramentas(lab):
         """Confira posição, inventário, carga e entregas antes de decidir ou concluir."""
         return lab.consultar_estado()
 
-    # TODO 2: adicione @tool, descreva a consulta e delegue ao lab.
+    @tool
     def consultar_item(item: str) -> dict:
-        raise NotImplementedError("Complete consultar_item.")
+        """Descubra local, peso, entrega e transporte de sensor, amostra ou suporte."""
+        return lab.consultar_item(item)
 
     @tool
     def mover_para(local: str) -> dict:
