@@ -4,7 +4,9 @@
 
 ## 1. Escolha a versão
 
-Se ainda não clonou o projeto, abra o terminal e execute
+Confira `git --version` e `python --version` no terminal. No Windows, tente também `py -3.12 --version`. No Linux ou macOS, use `python3.12 --version`. Se o Python abrir a Microsoft Store ou o terminal não reconhecer os comandos, instale [Python 3.12](https://www.python.org/downloads/) e, para clonar, [Git](https://git-scm.com/downloads). Reabra o terminal após instalar.
+
+Se ainda não clonou o projeto, execute estes comandos no terminal.
 
 ```bash
 git clone https://github.com/RafaSantos398/Ninja_Ia_robotica.git
@@ -22,7 +24,7 @@ Entre na pasta com `cd robo-laboratorio`. Se recebeu um ZIP, extraia e abra o te
 
 ## 2. Instale as dependências
 
-Use Python 3.12 (testado com 3.12.16) e internet. A pasta `.venv` isola as bibliotecas do projeto. Escolha seu sistema e execute as linhas em ordem. Ao reabrir o terminal, repita apenas a segunda linha para ativar o ambiente.
+Usamos Python 3.12.16. A instalação requer internet. A pasta `.venv` isola as bibliotecas do projeto. Escolha seu sistema e execute as linhas em ordem. Ao reabrir o terminal, repita apenas a segunda linha para ativar o ambiente.
 
 <details open>
 <summary><strong>Windows · PowerShell</strong></summary>
@@ -34,7 +36,7 @@ python -m pip install -r requirements.txt
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Se `py` não existir, use `python` após conferir a versão com `python --version`. Se a ativação for bloqueada, substitua `python` por `.\.venv\Scripts\python.exe` na instalação e nos comandos seguintes.
+Se apenas `python` indicar a versão 3.12, use `python -m venv .venv` na primeira linha. Se a ativação for bloqueada, substitua `python` por `.\.venv\Scripts\python.exe` na instalação e nos comandos seguintes.
 
 </details>
 
@@ -70,11 +72,11 @@ GOOGLE_API_KEY=cole_sua_chave_aqui
 
 O Git ignora o `.env`. Nunca coloque a chave em `.env.example`, capturas de tela ou entregas. Confira as cotas e os custos do projeto. Use dados fictícios, pois a missão e as observações são enviadas ao Google.
 
-**Está na atividade?** Siga para [a introdução](introducao.md). Você pode terminar a configuração da chave antes da etapa 5.
+**Na branch atividade**, pule o passo 4 e siga para a lista de verificação no fim da página. Você pode configurar a chave até a etapa 5.
 
 ## 4. Execute a solução
 
-Na `main` ou após concluir os exercícios, rode
+Na `main` ou após concluir os exercícios, inicie o agente no terminal.
 
 ```bash
 python main.py
@@ -91,6 +93,12 @@ Pressione Enter para aceitar a missão. Acompanhe as chamadas e confira se o res
 - **Limite de passos.** Procure ações repetidas no registro. O limite de 48 passos inclui decisões e ferramentas.
 
 </details>
+
+## Antes de continuar
+
+- [ ] Estou na versão certa e na pasta `robo-laboratorio`.
+- [ ] Instalei os pacotes na venv e os dez testes do simulador passaram.
+- [ ] Configurei o Gemini ou reservei essa etapa para antes das missões.
 
 ---
 

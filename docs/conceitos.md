@@ -97,6 +97,12 @@ O ciclo ReAct se repete quando o agente usa a observação para decidir o que fa
 
 Digite `exit()` para voltar ao terminal.
 
+## Antes de continuar
+
+- [ ] Consigo explicar o que `@tool` informa ao modelo.
+- [ ] Executei os dois pedidos e conferi a posição depois da recusa.
+- [ ] Sei distinguir a escolha do Gemini da execução coordenada pelo LangChain.
+
 ---
 
 [← Do aspirador ao laboratório](introducao.md) · [Início](../README.md) · [Construir o agente ReAct →](exercicios.md)

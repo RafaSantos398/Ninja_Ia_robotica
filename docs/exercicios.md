@@ -1,10 +1,23 @@
 # Construir o agente ReAct
 
-**Etapa 4 de 5 · 40 min** · [Roteiro](../README.md#roteiro-da-aula)
+**Etapa 4 de 5 · 35 min** · [Roteiro](../README.md#roteiro-da-aula)
 
 Use a branch `atividade` ou o ZIP dos alunos. Abra o terminal em `robo-laboratorio` com a venv ativa. Você só vai editar [ferramentas.py](../robo-laboratorio/ferramentas.py) e [agente.py](../robo-laboratorio/agente.py). Nesta etapa, tudo funciona sem chave de API.
 
-## 1. Onde está o sensor? · 7 min
+## Como acompanhar seu progresso
+
+Na versão de exercícios, alguns testes falham de propósito. A tabela vale para a suíte completa (`python -m unittest discover -s tests -v`). Os comandos de cada exercício verificam apenas a parte indicada.
+
+| Ponto de verificação | Passam | Falham | Ignorados |
+|---|---:|---:|---:|
+| Antes de editar | 10 | 2 | 9 |
+| Após a consulta (1) | 11 | 1 | 9 |
+| Após a coleta (2) | 12 | 0 | 9 |
+| Após montar o agente (3) | 21 | 0 | 0 |
+
+Os nove testes do agente começam a rodar quando você preenche `INSTRUCOES`. Termine os três TODOs do exercício 3 antes de avaliar o resultado final.
+
+## 1. Onde está o sensor? · 6 min
 
 O robô consegue consultar a própria posição. Mas como ele vai descobrir onde está o sensor ou o que precisa levar para buscar a amostra?
 
@@ -34,7 +47,7 @@ python -m unittest discover -s tests -p "test_agente.py" -k test_consultar_item
 
 Um teste deve passar. Ele verifica os três objetos e um nome inexistente. **Mesmo com o teste passando, como uma descrição vaga poderia atrapalhar o Gemini?**
 
-## 2. O sensor ainda cabe? · 10 min
+## 2. O sensor ainda cabe? · 9 min
 
 A consulta do exercício anterior não movia objetos. No **TODO 2** de `ferramentas.py`, implemente `recolher` para que o agente possa alterar o inventário. Aproveite as regras de transporte que o simulador já verifica.
 
@@ -84,11 +97,11 @@ python -m unittest discover -s tests -p "test_agente.py" -k TestFerramentas
 
 Os dois devem passar. O segundo usa as cinco ferramentas para buscar e entregar o sensor.
 
-## 3. Quem decide a próxima ação? · 23 min
+## 3. Quem decide a próxima ação? · 20 min
 
 Até aqui, você escolheu as ações e leu as respostas. Agora abra `agente.py` para passar essas decisões ao Gemini. A função `criar_modelo()` já configura o modelo.
 
-### 3.1. Defina o comportamento · 8 min
+### 3.1. Defina o comportamento · 7 min
 
 O *system prompt* orienta o agente durante toda a missão. No **TODO 3a**, escreva `INSTRUCOES` com suas palavras. Use estas perguntas para revisar o texto.
 
@@ -99,7 +112,7 @@ O *system prompt* orienta o agente durante toda a missão. No **TODO 3a**, escre
 
 Se você escrever “pegue o suporte, vá à câmara fria, recolha a amostra”, já terá escolhido parte da rota. Deixe o agente decidir a ordem das viagens.
 
-### 3.2. Conecte as ferramentas · 5 min
+### 3.2. Conecte as ferramentas · 4 min
 
 No **TODO 3b**, disponibilize as cinco ferramentas para o laboratório recebido por `criar_agente`. O que aconteceria se cada uma agisse sobre uma instância diferente?
 
@@ -110,7 +123,7 @@ Revise as importações de `agente.py`. Qual função você usou para obter as f
 
 </details>
 
-### 3.3. Monte o agente e teste · 10 min
+### 3.3. Monte o agente e teste · 9 min
 
 No **TODO 3c**, substitua a exceção pelo agente que o LangChain deve devolver a [main.py](../robo-laboratorio/main.py). Consulte a [documentação de create_agent](https://docs.langchain.com/oss/python/langchain/agents) e identifique qual objeto corresponde a cada parâmetro.
 
@@ -140,6 +153,12 @@ python -m unittest discover -s tests -v
 ```
 
 Confira se **os 21 testes passaram sem nenhum ignorado**. Se aparecer `skipped`, verifique se você preencheu `INSTRUCOES`. Os testes usam respostas controladas. Na próxima etapa você vai observar como o Gemini interpreta suas instruções.
+
+## Antes de continuar
+
+- [ ] As duas ferramentas usam o mesmo laboratório.
+- [ ] Minhas instruções deixam o agente escolher a ordem das viagens.
+- [ ] Guardei o resultado dos 21 testes e saí do interpretador Python.
 
 ---
 

@@ -2,6 +2,8 @@
 
 **Etapa 5 de 5 · 35 min** · [Roteiro](../README.md#roteiro-da-aula)
 
+Use o arquivo [respostas.md](https://github.com/RafaSantos398/Ninja_Ia_robotica/blob/atividade/respostas.md) da raiz da branch `atividade` para registrar tudo em um só lugar. Não precisa copiar as perguntas.
+
 O robô entregou os dois materiais. Isso basta para dizer que ele fez o que você pediu? Vamos comparar duas missões e descobrir quando o resumo final conta só parte da história.
 
 ## Experimentos · 20 min
@@ -34,34 +36,19 @@ Imagine que o robô faça duas viagens e o terminal mostre `Entregas (2/2)`. O p
 
 **Execução opcional, sem impacto na nota.** Se sobrar tempo nesses 6 minutos, teste sua previsão. O agente reconheceu a restrição, propôs outra estratégia ou insistiu em ações inviáveis? Reserve os últimos 15 minutos para a discussão.
 
-### Registre os resultados durante as execuções
+### Registro das missões
 
-| Medida | Missão padrão | Prioridade alterada | Simultânea (opcional) |
-|---|---|---|---|
-| Ordem das entregas e números das chamadas | | | |
-| Consultas bem-sucedidas | | | |
-| Movimentos | | | |
-| Coletas | | | |
-| Depósitos | | | |
-| Recusas do laboratório | | | |
-| Chamadas bloqueadas | | | |
-| Total de ações físicas bem-sucedidas | | | |
-| Entregas confirmadas pelo simulador | | | |
-| Pedido integralmente atendido? | | | |
-
-Some movimentos, coletas e depósitos para obter o total de ações físicas bem-sucedidas. Cada uma custa uma unidade. Deixe consultas, recusas e bloqueios fora da soma. Se não executar a terceira missão, deixe a última coluna em branco.
+Preencha a tabela de respostas enquanto o agente executa as missões. Use os números das chamadas como evidências. Some movimentos, coletas e depósitos bem-sucedidos para comparar o custo físico. Conte consultas, recusas e bloqueios separadamente.
 
 ## Discussão · 15 min
 
-Use frases curtas e trechos do terminal. Se uma execução falhou, indique até onde chegou e proponha uma correção. Se a API ficou indisponível, use o exemplo abaixo para analisar o ciclo e identifique os dados que não conseguiu obter.
+Responda em frases curtas. Use os trechos que já separou durante as missões. Se uma execução falhou, indique até onde chegou e proponha uma correção. Se a API ficou indisponível, use o exemplo abaixo para analisar o ciclo e identifique os dados que não conseguiu obter.
 
 ### 1. Encontre o ciclo ReAct · 5 min
 
-Escolha uma decisão do registro. Complete a linha com evidências da execução.
+Escolha uma decisão do registro. Use um trecho do registro como evidência.
 
-| O que o agente já sabia? | Ferramenta e argumentos | Observação recebida | Ação seguinte |
-|---|---|---|---|
-| | | | |
+Registre o que o agente sabia, a ferramenta com seus argumentos, a observação e a próxima ação.
 
 Que parte da observação ajuda a explicar a ação seguinte? Proponha uma observação diferente e diga qual ação faria sentido nesse caso. Se houve uma recusa, explique o que mudou no laboratório e nas informações disponíveis ao agente.
 
@@ -76,12 +63,7 @@ O agente pediu `consultar_item("sensor óptico")`. O laboratório recusou a cons
 
 Relembre [como o aspirador gerava sucessores](introducao.md). Descreva em uma linha por componente como representaria o laboratório em um problema de busca, sem escrever código.
 
-| Componente | Sua proposta para o laboratório |
-|---|---|
-| Estado inicial | |
-| `successors()` | |
-| `is_goal()` | |
-| `cost()` | |
+Inclua o estado inicial e o papel de `successors()`, `is_goal()` e `cost()`.
 
 Imagine o robô no almoxarifado, vazio e ao lado do sensor. O que acontece com o estado original quando você gera o sucessor correspondente à coleta? E quando executa `recolher("sensor")` com sucesso no simulador?
 
@@ -95,10 +77,12 @@ Considere agora a **mesma missão padrão** para os dois agentes, com todas as t
 
 ## O que entregar
 
-- [ ] `ferramentas.py`, `agente.py` e o resultado dos 21 testes.
-- [ ] Tabela das duas missões obrigatórias e trechos dos respectivos registros.
-- [ ] Análise da missão simultânea, mesmo que você não a tenha executado.
-- [ ] Respostas dos três blocos de discussão, incluindo as duas tabelas curtas.
+- [ ] Revisei `ferramentas.py` e `agente.py` para entregar os dois arquivos.
+- [ ] Registrei em `respostas.md` o resultado dos testes e as evidências das duas missões, ou descrevi as falhas.
+- [ ] Analisei a missão simultânea, mesmo sem executá-la.
+- [ ] Completei a análise do ciclo ReAct, a comparação com a aiGymInsper e a discussão de custo.
+
+Entregue os dois arquivos Python e o formulário preenchido. Não é preciso anexar transcrições completas.
 
 Mantenha a chave e o arquivo `.env` fora da entrega.
 
