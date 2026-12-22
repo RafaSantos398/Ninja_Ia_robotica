@@ -1,6 +1,6 @@
 # Do aspirador ao laboratório
 
-**Etapa 2 de 5 · 15 min** · [Roteiro](../README.md#roteiro-da-aula)
+**Etapa 2 de 5 · 10 min** · [Roteiro](../README.md#roteiro-da-aula)
 
 ## Lembra do aspirador de pó?
 
@@ -93,6 +93,12 @@ O Gemini pode encerrar a conversa com entregas pendentes. Qual método verifica 
 O simulador sabe onde estão os itens. O Gemini descobre isso por meio das consultas, que funcionam como percepções.
 
 Na próxima etapa você vai fazer uma dessas chamadas manualmente.
+
+## Antes de continuar
+
+- [ ] Sei por que o sensor e a amostra exigem viagens separadas.
+- [ ] Consigo explicar a diferença entre gerar um sucessor e executar uma coleta.
+- [ ] Identifiquei como o simulador verifica o objetivo.
 
 ---
 

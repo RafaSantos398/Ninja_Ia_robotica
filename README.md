@@ -1,26 +1,79 @@
 # Plantão no laboratório
 
-**Inteligência Artificial e Robótica · ReAct com LangChain e Gemini · 2 horas**
+**Inteligência Artificial e Robótica · Insper**
 
-Um robô tem dois espaços de carga. O sensor ocupa os dois. A amostra precisa viajar com um suporte. Como organizar as entregas se o robô só descobre onde estão os materiais ao consultar o laboratório?
+Atividade prática por [RafaSantos398](https://github.com/RafaSantos398) · 2 horas, incluindo 10 minutos de margem
 
-## Escolha seu caminho
+Um sensor ocupa os dois espaços de carga do robô. A amostra precisa viajar com um suporte. Como decidir o que buscar primeiro? Você vai conectar um laboratório em Python ao Gemini com LangChain, observar o ciclo ReAct e comparar as decisões do agente com a busca em largura da aiGymInsper.
 
-- **Quero ver o robô funcionando.** Fique na branch `main` e siga [Instalar e executar](docs/instalacao.md). Com o ambiente pronto, rode `python main.py` dentro de `robo-laboratorio` e pressione Enter.
-- **Quero construir o agente.** Comece pela [etapa 1](docs/instalacao.md) na branch `atividade`. Você vai completar duas ferramentas, conectar o Gemini ao laboratório e explicar como uma observação mudou uma decisão.
+## Por onde começar?
 
-Você precisa de Python 3.12 e conhecimentos básicos de Python e busca. Os testes e o primeiro experimento funcionam sem chave. As missões usam a API do Gemini e podem gerar custos.
+**Você está na versão dos alunos.** Comece pela [instalação](docs/instalacao.md) e use [respostas.md](respostas.md) durante a aula. Para ver a referência, consulte a [branch main](https://github.com/RafaSantos398/Ninja_Ia_robotica/tree/main).
 
 ## Roteiro da aula
+
+Você vai editar apenas [ferramentas.py](robo-laboratorio/ferramentas.py) e [agente.py](robo-laboratorio/agente.py). Os testes e o primeiro experimento funcionam sem chave.
 
 | Etapa | O que você vai fazer | Tempo |
 |---|---|---:|
 | [1. Instalação](docs/instalacao.md) | Preparar o ambiente e testar o simulador | 15 min |
-| [2. Introdução](docs/introducao.md) | Comparar o aspirador da aiGymInsper com o robô | 15 min |
+| [2. Introdução](docs/introducao.md) | Revisitar o aspirador e conhecer a missão | 10 min |
 | [3. Conceitos](docs/conceitos.md) | Chamar uma ferramenta manualmente | 15 min |
-| [4. Exercícios](docs/exercicios.md) | Implementar ferramentas e montar o agente | 40 min |
+| [4. Exercícios](docs/exercicios.md) | Construir o agente e passar nos 21 testes | 35 min |
 | [5. Experimentos](docs/experimentos.md) | Comparar duas missões e justificar os resultados | 35 min |
+| Margem | Resolver imprevistos de instalação ou API | 10 min |
+| **Total** | **110 minutos de atividade + 10 de margem** | **120 min** |
 
-[Ver o código do laboratório](robo-laboratorio/) · [Consultar os critérios de entrega](docs/experimentos.md#o-que-entregar)
+[O que entregar e como será avaliado](docs/experimentos.md#o-que-entregar)
 
-Dificuldades com a chave ou a API? Consulte o fim do [guia de instalação](docs/instalacao.md).
+<details>
+<summary>Como executar a solução completa depois dos exercícios</summary>
+
+Salve seu trabalho antes de trocar de branch. Se estiver usando o ZIP dos alunos, abra o ZIP da solução em outra pasta.
+
+## Execução rápida da solução
+
+Se ainda não tem o projeto, [clone o repositório](docs/instalacao.md) e entre na pasta `Ninja_Ia_robotica`.
+
+Use a branch `main`, Python 3.12 e uma [chave do Gemini](https://aistudio.google.com/apikey). A partir da raiz do repositório, escolha o seu sistema. Se já instalou as dependências e configurou a chave, rode apenas o último comando dentro de `robo-laboratorio`.
+
+<details>
+<summary><strong>Windows · PowerShell</strong></summary>
+
+```powershell
+cd robo-laboratorio
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+notepad .env
+```
+
+Preencha `GOOGLE_API_KEY=`, salve e inicie o agente.
+
+```powershell
+.\.venv\Scripts\python.exe main.py
+```
+
+</details>
+
+<details>
+<summary><strong>Linux ou macOS</strong></summary>
+
+```bash
+cd robo-laboratorio
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+test -f .env || cp .env.example .env
+```
+
+Abra `.env` no editor, preencha `GOOGLE_API_KEY=`, salve e inicie o agente.
+
+```bash
+.venv/bin/python main.py
+```
+
+</details>
+
+Pressione **Enter** para aceitar a missão. Confira os depósitos e procure `Entregas (2/2)` no resumo. As chamadas ao Gemini podem gerar custos. Não compartilhe a chave. [Ajuda com Python, instalação e API](docs/instalacao.md).
+
+</details>
