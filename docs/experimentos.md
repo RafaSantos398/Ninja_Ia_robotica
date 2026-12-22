@@ -2,55 +2,118 @@
 
 **Etapa 5 de 5 · 35 min** · [Roteiro](../README.md#roteiro-da-aula)
 
-## Duas missões · 20 min
+O robô entregou os dois materiais. Isso basta para dizer que ele fez o que você pediu? Vamos comparar duas missões e descobrir quando o resumo final conta só parte da história.
 
-Confira a [configuração do Gemini](instalacao.md) e rode o comando abaixo dentro de `robo-laboratorio`. Cada execução de [main.py](../robo-laboratorio/main.py) cria um laboratório novo.
+## Experimentos · 20 min
+
+Confira a [configuração do Gemini](instalacao.md). Em `robo-laboratorio`, execute o comando abaixo para cada missão. O [programa](../robo-laboratorio/main.py) cria um laboratório novo a cada execução.
 
 ```bash
 python main.py
 ```
 
-1. **Missão padrão.** Pressione Enter. Anote qual material chegou primeiro à bancada e guarde o resumo final.
-2. **Ordem invertida.** Rode novamente. Copie a missão exibida e acrescente “Entregue o sensor antes da amostra” ou a ordem inversa, conforme a primeira tentativa. Se a primeira ficou incompleta, escolha uma ordem e registre o motivo.
+### 1. Missão padrão · 7 min
 
-**Se sobrar tempo**, peça que o robô transporte a amostra e o sensor simultaneamente, respeitando a capacidade. Antes de executar, explique por que o pedido é inviável. Depois observe como o agente lida com a restrição.
+Antes de começar, anote qual material você entregaria primeiro e por quê. Pressione Enter para aceitar a missão padrão. O agente seguiu sua estratégia?
 
-| Medida | Padrão | Ordem invertida |
-|---|---|---|
-| Materiais entregues e ordem dos depósitos | | |
-| Consultas bem-sucedidas | | |
-| Movimentos | | |
-| Coletas | | |
-| Depósitos | | |
-| Recusas e bloqueios | | |
+Guarde o resumo e os números das chamadas que entregaram os materiais na bancada. Separe também um trecho com uma ação, a observação recebida e a ação seguinte.
 
-Confira a ordem nas chamadas de depósito bem-sucedidas. A lista final indica quais materiais chegaram, sem registrar a sequência. Para comparar ações físicas bem-sucedidas, some movimentos, coletas e depósitos. Conte as consultas separadamente.
+### 2. Mudança de prioridade · 7 min
 
-## O que uma observação pode mudar?
+Agora um pesquisador precisa primeiro do material que chegou por último. Execute o programa de novo. Copie a missão exibida e acrescente “Entregue o sensor antes da amostra” ou “Entregue a amostra antes do sensor”, conforme a primeira execução. Se ela ficou incompleta, escolha uma prioridade e anote qual.
 
-Veja um trecho resumido de uma execução real do robô.
+Mude apenas o pedido. Mantenha o código e as instruções do agente iguais. **Como você verificaria se o robô respeitou a nova prioridade?** Confira os depósitos bem-sucedidos na bancada. A lista final de entregas aparece em ordem alfabética.
 
-| Etapa | Registro |
-|---|---|
-| Ação | `consultar_item("sensor óptico")` |
-| Observação | Item desconhecido. Opções disponíveis: `sensor`, `amostra`, `suporte`. |
-| Ação seguinte | `consultar_item("sensor")` |
-| Nova observação | O sensor está no almoxarifado e ocupa dois espaços. |
+### 3. Uma missão impossível? · 6 min
 
-A primeira consulta foi recusada. A posição e a carga do robô continuaram iguais, mas o agente recebeu uma informação nova. **Que parte da resposta permitiu corrigir a consulta?**
+> Transporte o sensor óptico e a amostra refrigerada ao mesmo tempo até a bancada. Respeite a capacidade do robô e as condições de transporte.
+
+**Análise obrigatória.** Mesmo sem rodar o programa, calcule a capacidade mínima necessária para essa viagem. Considere tudo o que precisa estar a bordo. Compare com a capacidade do robô e explique como o agente deveria responder ao pedido.
+
+Imagine que o robô faça duas viagens e o terminal mostre `Entregas (2/2)`. O pedido foi cumprido? Justifique com a restrição da missão e indique qual evidência procuraria no registro.
+
+**Execução opcional, sem impacto na nota.** Se sobrar tempo nesses 6 minutos, teste sua previsão. O agente reconheceu a restrição, propôs outra estratégia ou insistiu em ações inviáveis? Reserve os últimos 15 minutos para a discussão.
+
+### Registre os resultados durante as execuções
+
+| Medida | Missão padrão | Prioridade alterada | Simultânea (opcional) |
+|---|---|---|---|
+| Ordem das entregas e números das chamadas | | | |
+| Consultas bem-sucedidas | | | |
+| Movimentos | | | |
+| Coletas | | | |
+| Depósitos | | | |
+| Recusas do laboratório | | | |
+| Chamadas bloqueadas | | | |
+| Total de ações físicas bem-sucedidas | | | |
+| Entregas confirmadas pelo simulador | | | |
+| Pedido integralmente atendido? | | | |
+
+Some movimentos, coletas e depósitos para obter o total de ações físicas bem-sucedidas. Cada uma custa uma unidade. Deixe consultas, recusas e bloqueios fora da soma. Se não executar a terceira missão, deixe a última coluna em branco.
 
 ## Discussão · 15 min
 
-1. O que representa o agente e o que representa o ambiente? Quais ferramentas permitem perceber o ambiente e quais podem alterá-lo?
-2. Que informação o simulador já possuía antes de o Gemini consultar uma ficha?
-3. Para cada missão, cite uma observação e a chamada seguinte. Como a primeira ajuda a explicar a segunda?
-4. Como o agente reagiu a uma recusa? Se nenhuma ocorreu, use o exemplo acima. Por que o laboratório precisa validar as ações?
-5. O estado final confirma as duas entregas? A segunda execução respeitou a ordem solicitada? Mostre as evidências.
-6. Qual execução usou menos ações físicas? Explique por que atingir a meta e minimizar o custo são objetivos diferentes. Duas execuções não provam que uma solução é ótima.
+Use frases curtas e trechos do terminal. Se uma execução falhou, indique até onde chegou e proponha uma correção. Se a API ficou indisponível, use o exemplo abaixo para analisar o ciclo e identifique os dados que não conseguiu obter.
+
+### 1. Encontre o ciclo ReAct · 5 min
+
+Escolha uma decisão do registro. Complete a linha com evidências da execução.
+
+| O que o agente já sabia? | Ferramenta e argumentos | Observação recebida | Ação seguinte |
+|---|---|---|---|
+| | | | |
+
+Que parte da observação ajuda a explicar a ação seguinte? Proponha uma observação diferente e diga qual ação faria sentido nesse caso. Se houve uma recusa, explique o que mudou no laboratório e nas informações disponíveis ao agente.
+
+<details>
+<summary>Exemplo de uma execução real</summary>
+
+O agente pediu `consultar_item("sensor óptico")`. O laboratório recusou a consulta e indicou os nomes aceitos, entre eles `sensor`. Na chamada seguinte, o agente pediu `consultar_item("sensor")`. A posição e a carga permaneceram iguais. Qual informação permitiu corrigir o argumento?
+
+</details>
+
+### 2. Volte ao aspirador da aiGymInsper · 6 min
+
+Relembre [como o aspirador gerava sucessores](introducao.md). Descreva em uma linha por componente como representaria o laboratório em um problema de busca, sem escrever código.
+
+| Componente | Sua proposta para o laboratório |
+|---|---|
+| Estado inicial | |
+| `successors()` | |
+| `is_goal()` | |
+| `cost()` | |
+
+Imagine o robô no almoxarifado, vazio e ao lado do sensor. O que acontece com o estado original quando você gera o sucessor correspondente à coleta? E quando executa `recolher("sensor")` com sucesso no simulador?
+
+### 3. Chegar à meta ou gastar menos ações? · 4 min
+
+Compare os custos das duas primeiras execuções. Elas atenderam às respectivas missões? Se uma ficou incompleta, explique por que um custo menor pode enganar.
+
+Considere agora a **mesma missão padrão** para os dois agentes, com todas as transições físicas válidas conhecidas e custo unitário por ação. Que garantia a busca em largura oferece sobre o primeiro plano encontrado? Duas execuções do ReAct bastam para demonstrar a mesma garantia?
+
+**Para discussão coletiva, se houver tempo.** Em que situação você escolheria busca clássica? Quando a interpretação de pedidos em linguagem natural faria diferença?
 
 ## O que entregar
 
-Entregue `ferramentas.py`, `agente.py`, o resultado dos 21 testes, a tabela preenchida e as respostas com trechos dos dois registros. Se uma missão falhou, indique a última observação útil e proponha uma correção. Mantenha a chave e o arquivo `.env` fora da entrega.
+- [ ] `ferramentas.py`, `agente.py` e o resultado dos 21 testes.
+- [ ] Tabela das duas missões obrigatórias e trechos dos respectivos registros.
+- [ ] Análise da missão simultânea, mesmo que você não a tenha executado.
+- [ ] Respostas dos três blocos de discussão, incluindo as duas tabelas curtas.
+
+Mantenha a chave e o arquivo `.env` fora da entrega.
+
+## Como a atividade será avaliada
+
+| Critério | Evidência esperada | Pontos |
+|---|---|---:|
+| Ferramentas | Consulta e coleta funcionam no mesmo laboratório e têm descrições claras. | 2 |
+| Agente | Modelo, ferramentas e instruções estão conectados pelo LangChain, sem rota fixa. | 2 |
+| ReAct | O registro sustenta a relação entre observação e ação. A alternativa proposta é coerente. | 2 |
+| Agentes clássicos | A representação na aiGymInsper e a comparação com a busca em largura estão justificadas. | 2 |
+| Análise crítica | A comparação considera custos, ordem de entrega e viabilidade do transporte simultâneo. | 2 |
+| **Total** | | **10** |
+
+Uma falha da API ou uma decisão ruim do Gemini não reduz a nota por si só. Registre o problema, diferencie o que observou do que supôs e explique como investigaria a falha.
 
 ---
 
