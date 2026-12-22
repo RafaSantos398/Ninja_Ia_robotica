@@ -107,6 +107,97 @@ O simulador conhece a localização de todos os itens desde o início. O Gemini 
 
 Durante a execução, compare o relato do agente com as entregas registradas pelo simulador.
 
+## Preparando o ambiente
+
+Reserve os primeiros 15 minutos para esta etapa. Você vai precisar do Python 3.12 e de internet para instalar os pacotes. A chave do Gemini só entra em cena quando o agente começa a tomar decisões. Se o acesso ao Google AI Studio demorar, dá para seguir com o primeiro experimento e voltar ao passo 4 antes da missão.
+
+### 1. Abra a pasta dos exercícios
+
+Se você clonou o repositório, abra o terminal na raiz do projeto e rode os comandos abaixo. A branch `atividade` tem os exercícios. A `main` tem a solução completa.
+
+```bash
+git switch atividade
+cd robo-laboratorio
+```
+
+Se recebeu o ZIP dos alunos, extraia os arquivos e abra o terminal diretamente na pasta `robo-laboratorio`. Em ambos os casos, confira se você está na pasta que contém `requirements.txt` e `laboratorio.py`.
+
+### 2. Crie o ambiente virtual e instale as dependências
+
+Imagine que outro projeto seu usa uma versão diferente do LangChain. A **venv** é um ambiente virtual que guarda os pacotes deste laboratório na pasta `.venv`, separados dos demais projetos. O arquivo `requirements.txt` lista as versões que vamos usar.
+
+Escolha apenas o bloco do seu sistema. Execute uma linha por vez.
+
+**Windows (PowerShell)**
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+Se o comando `py` não existir, confira a versão com `python --version`. Se for 3.12, use `python -m venv .venv` na primeira linha. Se o PowerShell bloquear a ativação, use `.\.venv\Scripts\python.exe` no lugar de `python` na instalação e nos próximos comandos. Por exemplo, `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`.
+
+**Linux ou macOS (Bash ou Zsh)**
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+A primeira linha cria o ambiente, a segunda o ativa e a terceira instala as bibliotecas. Quando abrir outro terminal, volte à pasta do laboratório e repita apenas a ativação. Se já seguiu a instalação do README, vá direto à verificação.
+
+### 3. Confira se o laboratório está funcionando
+
+```bash
+python -m pip check
+python -m unittest discover -s tests -p "test_laboratorio.py"
+```
+
+O primeiro comando verifica a compatibilidade dos pacotes instalados. O segundo executa os dez testes do simulador. Procure `Ran 10 tests` e `OK` no final. Por enquanto estamos testando só o laboratório, que já vem pronto.
+
+### 4. Obtenha sua chave do Gemini
+
+A chave identifica qual projeto do Google está fazendo as solicitações ao Gemini. Quando você executar a missão, o programa enviará ao Google o texto do pedido e as observações do robô. Use dados fictícios e confira as cotas e a cobrança do projeto antes de começar.
+
+1. Entre no [Google AI Studio](https://aistudio.google.com/apikey) com sua conta Google. No primeiro acesso, leia e aceite os termos se estiver de acordo.
+2. Confira se já existe uma chave disponível para o seu projeto. Se houver, você pode reutilizá-la.
+3. Para gerar outra, clique em **Criar chave de API** (*Create API key*), escolha ou crie um projeto e confirme. Se um projeto existente não aparecer, abra **Projetos** e use **Importar projetos**. Consulte o [guia do Google](https://ai.google.dev/gemini-api/docs/api-key) se precisar.
+4. Copie a chave para o arquivo local do próximo passo. Mantenha o valor fora do código, de capturas de tela e da entrega da atividade.
+
+### 5. Configure o arquivo `.env`
+
+A pasta `.venv` guarda as bibliotecas. Já o arquivo `.env` guarda a configuração local que o programa lê ao iniciar. Vamos criar esse arquivo ao lado de `main.py` usando o modelo `.env.example`. Os comandos preservam um `.env` que já exista.
+
+**Windows (PowerShell)**
+
+```powershell
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+notepad .env
+```
+
+**Linux ou macOS**
+
+```bash
+test -f .env || cp .env.example .env
+nano .env
+```
+
+Você também pode abrir o arquivo no VS Code. Substitua o texto de exemplo pela sua chave e salve. No Nano, use Ctrl+O, Enter e Ctrl+X. Confira se o arquivo se chama `.env`, sem a extensão `.txt`.
+
+```dotenv
+GOOGLE_API_KEY=cole_sua_chave_aqui
+```
+
+O `.gitignore` do projeto já ignora o `.env`. Deixe o `.env.example` sem credenciais. Para conferir se o Python encontrou um valor sem exibir a chave, use este comando no terminal.
+
+```bash
+python -c "from dotenv import dotenv_values; k = (dotenv_values('.env').get('GOOGLE_API_KEY') or '').strip(); print('Chave encontrada' if k and k != 'cole_sua_chave_aqui' else 'Confira o .env')"
+```
+
+Essa verificação é local. A primeira missão vai confirmar se o Gemini aceita a chave. Agora vamos experimentar uma ferramenta sem fazer chamadas à API.
+
 ## Como uma LLM consegue controlar o robô?
 
 Imagine que o Gemini respondeu com a frase “Vou até o almoxarifado buscar o sensor”. **Onde está o robô agora?**
@@ -121,7 +212,7 @@ No nosso agente, o contexto inclui a missão, as instruções, as ferramentas di
 
 ### Como uma função vira ferramenta?
 
-Abra [`ferramentas.py`](ferramentas.py) e procure `mover_para` dentro de `criar_ferramentas(lab)`. Vamos reproduzir essa ferramenta isoladamente. Na pasta `robo-laboratorio`, abra o interpretador Python do ambiente virtual e execute os blocos desta seção na mesma sessão. Esse experimento funciona sem chave de API.
+Abra [`ferramentas.py`](ferramentas.py) e procure `mover_para` dentro de `criar_ferramentas(lab)`. Vamos reproduzir essa ferramenta isoladamente. Na pasta `robo-laboratorio`, digite `python` no terminal com a venv ativa para abrir o interpretador e execute os blocos desta seção na mesma sessão. Esse experimento funciona sem chave de API.
 
 ```python
 from langchain.tools import tool
@@ -190,7 +281,17 @@ A ferramenta aceita o texto e encaminha o pedido. É o método `Laboratorio.move
 
 ### Onde entra o ReAct?
 
-No experimento, você escolheu os argumentos e leu as respostas. No agente completo, o Gemini escolhe o que solicitar, o LangChain executa a ferramenta e o simulador produz a observação. Essa observação volta ao contexto da próxima decisão. É assim que o ciclo ReAct se repete.
+No experimento, você decidiu o que pedir ao robô. Veja como essas mesmas etapas acontecem quando o agente assume a tarefa.
+
+| No experimento manual | Na execução do agente |
+|---|---|
+| Você escolhe `mover_para`. | O Gemini escolhe uma das ferramentas disponíveis. |
+| Você escreve `{"local": "almoxarifado"}`. | O Gemini fornece os argumentos da chamada. |
+| Você executa `mover_para.invoke(pedido)`. | O LangChain localiza e executa a ferramenta solicitada. |
+| Você lê o resultado no terminal. | O LangChain envia o resultado ao Gemini como uma observação. |
+| Você decide o que tentar em seguida. | O Gemini usa o histórico atualizado para pedir outra ação ou responder. |
+
+Nos dois casos, o mesmo simulador verifica o destino e atualiza a posição quando o movimento é válido. O ciclo ReAct se repete quando o agente usa a observação para decidir o que fazer em seguida.
 
 **Depois da tentativa de ir à cozinha, o que mudou no estado do laboratório? E o que mudou nas informações disponíveis para o agente?**
 
@@ -200,7 +301,7 @@ Digite `exit()` para voltar ao terminal. Nos próximos exercícios, você vai us
 
 | Tempo | Trabalho | Como conferir |
 |---|---|---|
-| 0–15 min | Use a branch `atividade`, siga o README e execute os testes sem chave. | Os dez testes do laboratório passam. Localize os dois exercícios de ferramentas que falham. |
+| 0–15 min | Siga a [preparação do ambiente](#preparando-o-ambiente) e teste o simulador. | Confira os dez testes do laboratório e a leitura local da chave. |
 | 15–30 min | Compare o robô com um agente de busca da disciplina. | Relacione `concluida()` a `is_goal()`. Como explorar sucessores hipotéticos difere de mover o robô? |
 | 30–45 min | Faça o experimento de [chamada de ferramenta](#como-uma-llm-consegue-controlar-o-robô) com os dois destinos. | Qual informação o Gemini precisa para pedir uma ação? Quem executa a função? |
 | 45–65 min | Em `ferramentas.py`, complete `consultar_item` e `recolher`. Use `@tool`, documente os nomes válidos e delegue ao mesmo laboratório. | Execute a consulta abaixo e rode os testes. Os dois testes de ferramentas devem passar. |
