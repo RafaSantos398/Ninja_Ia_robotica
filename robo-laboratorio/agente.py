@@ -1,7 +1,7 @@
 from langchain.agents import create_agent
 from langchain.agents.middleware import wrap_tool_call
 from langchain.messages import ToolMessage
-from langchain_openai import ChatOpenAI
+from langchain_google_genai import ChatGoogleGenerativeAI
 
 from ferramentas import criar_ferramentas
 
@@ -25,9 +25,8 @@ def uma_por_vez(request, handler):
 
 
 def criar_agente(lab):
-    modelo = ChatOpenAI(
-        model="gpt-4.1-mini", temperature=0, timeout=40, max_retries=1,
-        model_kwargs={"parallel_tool_calls": False},
+    modelo = ChatGoogleGenerativeAI(
+        model="gemini-3.5-flash-lite", vertexai=False, timeout=40, max_retries=1,
     )
     # TODO 3b: use criar_ferramentas com o laboratório desta missão.
     ferramentas = []

@@ -36,7 +36,7 @@ Apenas os testes de capacidade devem falhar na versão inicial. O simulador e es
 
 ## Missão com modelo
 
-Após completar os exercícios de código, edite o arquivo local `.env` e preencha `OPENAI_API_KEY=` com sua [chave de API](https://platform.openai.com/api-keys). Não compartilhe esse arquivo. Cada rodada do modelo pode gerar custos. Use uma conta com saldo e acesso ao modelo. O texto da missão e as observações são enviados à OpenAI. Use apenas dados fictícios.
+Após completar os exercícios de código, edite o arquivo local `.env` e preencha `GOOGLE_API_KEY=` com sua [chave de API](https://aistudio.google.com/apikey). Não compartilhe esse arquivo. Cada rodada do modelo pode gerar custos. Confira o acesso e a cota do modelo no Google AI Studio. A variável GEMINI_API_KEY também é aceita. O texto da missão e as observações são enviados ao Google Gemini. Use apenas dados fictícios.
 
 ```bash
 python main.py
@@ -55,7 +55,7 @@ Compare a resposta com a última linha do simulador. Códigos de saída 0 (concl
 
 - `laboratorio.py` guarda o estado e valida cada operação. A posição de um item a bordo é `robo`. Inventário e carga são calculados a partir das localizações.
 - `ferramentas.py` expõe cinco operações com descrições e argumentos tipados. As funções capturam o mesmo laboratório.
-- `agente.py` usa [create_agent](https://docs.langchain.com/oss/python/langchain/agents) e [ChatOpenAI](https://docs.langchain.com/oss/python/integrations/chat/openai). Escolhemos GPT-4.1 mini pelo suporte nativo a chamadas estruturadas de ferramentas. O limite de 48 passos do grafo inclui etapas do modelo e das ferramentas.
+- `agente.py` usa [create_agent](https://docs.langchain.com/oss/python/langchain/agents) e [ChatGoogleGenerativeAI](https://docs.langchain.com/oss/python/integrations/chat/google_generative_ai). Escolhemos Gemini 3.5 Flash-Lite pelo suporte nativo a chamadas estruturadas de ferramentas. O limite de 48 passos do grafo inclui etapas do modelo e das ferramentas.
 - `main.py` cria uma instância por missão, acompanha [atualizações do agente](https://docs.langchain.com/oss/python/langchain/streaming) e consulta o simulador para verificar o resultado.
 
 ## Se algo der errado
@@ -63,4 +63,4 @@ Compare a resposta com a última linha do simulador. Códigos de saída 0 (concl
 - Se `py` não existir, instale o Python 3.12 ou use o caminho do interpretador no lugar de `py -3.12`. Se o PowerShell bloquear a ativação, use diretamente o executável da pasta Scripts.
 - Para ModuleNotFoundError, reinstale os requisitos com o mesmo Python usado para executar o programa.
 - Para erros de autenticação, confira se o arquivo está ao lado de main.py, sem extensão .txt. Uma variável já exportada tem precedência. Confira também o acesso ao modelo.
-- Para RateLimitError, confira cota e saldo antes de repetir. Para falhas de conexão, verifique a rede. Para limite de passos, procure uma recusa repetida no registro e revise as instruções.
+- Para erros de cota (429), confira cota e saldo antes de repetir. Para falhas de conexão, verifique a rede. Para limite de passos, procure uma recusa repetida no registro e revise as instruções.

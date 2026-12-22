@@ -79,8 +79,8 @@ def main():
     mostrar_estado(lab)
     codigo = 1
     try:
-        if not os.getenv("OPENAI_API_KEY", "").strip():
-            print("Erro de configuração: preencha OPENAI_API_KEY no .env.")
+        if not any(os.getenv(k, "").strip() for k in ("GOOGLE_API_KEY", "GEMINI_API_KEY")):
+            print("Erro de configuração: preencha GOOGLE_API_KEY no .env.")
         else:
             print("Missão padrão:", MISSAO)
             missao = input("Enter para aceitar ou digite outra missão: ").strip() or MISSAO

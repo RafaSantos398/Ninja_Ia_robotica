@@ -1,13 +1,11 @@
-"""Integração local com respostas HTTP controladas, sem acesso à rede."""
+"""Integração local com respostas do Gemini controladas, sem acesso à rede."""
 import io
-import json
 import os
 import unittest
 from contextlib import redirect_stdout
 from unittest.mock import patch
 
-import httpx
-from langchain_openai import ChatOpenAI
+from google.genai import types
 
 import main
 from agente import INSTRUCOES
@@ -38,46 +36,39 @@ class TestAgente(unittest.TestCase):
     def rodar(self, rodadas, limite=48):
         pedidos = []
 
-        def responder(request):
-            pedidos.append(json.loads(request.content))
+        def responder(**pedido):
+            pedidos.append(pedido)
             lote = rodadas[len(pedidos) - 1]
-            mensagem = {"role": "assistant", "content": "Entreguei tudo."}
-            if lote:
-                mensagem["content"] = None
-                mensagem["tool_calls"] = [
-                    {"id": f"t{len(pedidos)}_{i}", "type": "function",
-                     "function": {"name": nome, "arguments": json.dumps(args)}}
-                    for i, (nome, args) in enumerate(lote)
-                ]
-            escolha = {"index": 0, "message": mensagem,
-                       "finish_reason": "tool_calls" if lote else "stop"}
-            return httpx.Response(200, json={
-                "id": "teste", "created": 1, "model": "gpt-4.1-mini",
-                "object": "chat.completion", "choices": [escolha],
-            })
+            partes = [types.Part.from_function_call(name=nome, args=args)
+                      for nome, args in lote]
+            if not partes:
+                partes = [types.Part(text="Entreguei tudo.")]
+            mensagem = types.Content(role="model", parts=partes)
+            return types.GenerateContentResponse(candidates=[
+                types.Candidate(content=mensagem, finish_reason="STOP")
+            ])
 
         saida = io.StringIO()
         lab = Laboratorio()
         with (
-            httpx.Client(transport=httpx.MockTransport(responder)) as cliente,
-            patch.dict(os.environ, {"OPENAI_API_KEY": "teste"}, clear=True),
+            patch("google.genai.models.Models.generate_content", side_effect=responder),
+            patch.dict(os.environ, {"GOOGLE_API_KEY": "teste", "SYSTEMROOT": os.getenv("SYSTEMROOT", "")}, clear=True),
             patch("main.load_dotenv"),
             patch("main.LIMITE", limite),
             patch("main.Laboratorio", return_value=lab),
-            patch("agente.ChatOpenAI", lambda **kw: ChatOpenAI(http_client=cliente, **kw)),
             patch("builtins.input", return_value=""),
             redirect_stdout(saida),
         ):
             codigo = main.main()
         self.assertEqual(len(pedidos), len(rodadas), saida.getvalue())
         for pedido in pedidos:
-            self.assertIs(pedido["parallel_tool_calls"], False)
+            self.assertTrue(pedido["model"].endswith("gemini-3.5-flash-lite"))
         return codigo, saida.getvalue(), lab, pedidos
 
     def test_recusa_e_relato_falso(self):
         codigo, texto, lab, pedidos = self.rodar([[("recolher", {"item": "sensor"})], []])
         self.assertEqual(codigo, 3, texto)
-        self.assertIn("outro local", pedidos[-1]["messages"][-1]["content"])
+        self.assertIn("outro local", str(pedidos[-1]["contents"][-1]))
         self.assertIn("Recusas do laboratório: 1", texto)
         self.assertIn("Coletas: 0", texto)
         self.assertIn("Entreguei tudo.", texto)
@@ -94,8 +85,7 @@ class TestAgente(unittest.TestCase):
         self.assertIn("Bloqueios: 2", texto)
         self.assertIn("Consultas bem-sucedidas: 1", texto)
         self.assertIn("Total de chamadas solicitadas: 3", texto)
-        for msg in pedidos[1]["messages"][-2:]:
-            self.assertIn("Lote recusado", msg["content"])
+        self.assertEqual(str(pedidos[1]["contents"]).count("Lote recusado"), 2)
 
     def test_limite(self):
         codigo, texto, lab, _ = self.rodar([[("recolher", {"item": "suporte"})]], limite=1)
