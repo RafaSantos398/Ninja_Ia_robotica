@@ -7,20 +7,20 @@ def criar_ferramentas(lab):
         """Confira posição, inventário, carga e entregas antes de decidir ou concluir."""
         return lab.consultar_estado()
 
-    @tool
+    # TODO 1: Consulte a ficha do item.
+    # Adicione @tool, uma docstring com os itens aceitos e delegue a lab.
     def consultar_item(item: str) -> dict:
-        """Descubra local, peso, entrega e transporte de sensor, amostra ou suporte."""
-        return lab.consultar_item(item)
+        raise NotImplementedError("Complete consultar_item.")
 
     @tool
     def mover_para(local: str) -> dict:
         """Vá diretamente a base, almoxarifado, camara_fria ou bancada."""
         return lab.mover_para(local)
 
-    @tool
+    # TODO 2: Solicite a coleta do item na posição atual.
+    # Adicione @tool, uma docstring com os itens aceitos e delegue a lab.
     def recolher(item: str) -> dict:
-        """Recolha sensor, amostra ou suporte na posição atual."""
-        return lab.recolher(item)
+        raise NotImplementedError("Complete recolher.")
 
     @tool
     def depositar(item: str) -> dict:

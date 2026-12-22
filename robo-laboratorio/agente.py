@@ -5,15 +5,9 @@ from ferramentas import criar_ferramentas
 from middleware import recuperar_gemini, uma_por_vez
 
 LIMITE = 48  # Passos do grafo, incluindo decisões e execução das ferramentas.
-INSTRUCOES = """
-Você controla o robô do laboratório. Consulte o estado e as fichas dos itens
-para descobrir localização, peso e condições. Organize as viagens conforme
-a missão e a capacidade. Faça uma chamada por vez e use cada resultado
-para decidir. Se houver recusa, corrija a causa antes de repetir.
-Só contam entregas na bancada. Confira o estado antes de encerrar.
-Responda em português com um relato breve das entregas e pendências
-observadas, sem expor raciocínio interno. Se a missão for inviável, informe.
-"""
+# TODO 3a: oriente a consulta de informações, o uso das observações,
+# a reação a recusas e a confirmação das entregas. Evite ditar uma rota.
+INSTRUCOES = ""
 
 
 def criar_modelo():
@@ -25,10 +19,11 @@ def criar_modelo():
 
 def criar_agente(lab):
     modelo = criar_modelo()
-    ferramentas = criar_ferramentas(lab)
-    return create_agent(
-        modelo,
-        tools=ferramentas,
-        system_prompt=INSTRUCOES,
-        middleware=[recuperar_gemini, uma_por_vez],
-    )
+    protecoes = [recuperar_gemini, uma_por_vez]
+
+    # TODO 3b: obtenha as cinco ferramentas com criar_ferramentas(lab).
+    ferramentas = []
+
+    # TODO 3c: substitua a exceção pelo retorno de create_agent.
+    # Passe modelo, tools, system_prompt e middleware. Use protecoes no middleware.
+    raise NotImplementedError("Complete a montagem do agente.")
