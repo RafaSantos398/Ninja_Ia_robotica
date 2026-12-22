@@ -7,8 +7,7 @@ def criar_ferramentas(lab):
         """Confira posição, inventário, carga e entregas antes de decidir ou concluir."""
         return lab.consultar_estado()
 
-    # TODO 1: Consulte a ficha do item.
-    # Adicione @tool, uma docstring com os itens aceitos e delegue a lab.
+    # TODO 1: Permita consultar a ficha de um objeto.
     def consultar_item(item: str) -> dict:
         raise NotImplementedError("Complete consultar_item.")
 
@@ -17,8 +16,7 @@ def criar_ferramentas(lab):
         """Vá diretamente a base, almoxarifado, camara_fria ou bancada."""
         return lab.mover_para(local)
 
-    # TODO 2: Solicite a coleta do item na posição atual.
-    # Adicione @tool, uma docstring com os itens aceitos e delegue a lab.
+    # TODO 2: Permita recolher um objeto no local atual.
     def recolher(item: str) -> dict:
         raise NotImplementedError("Complete recolher.")
 

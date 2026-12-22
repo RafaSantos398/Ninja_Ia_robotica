@@ -2,70 +2,144 @@
 
 **Etapa 4 de 5 · 40 min** · [Roteiro](../README.md#roteiro-da-aula)
 
-Trabalhe na branch `atividade` ou no ZIP dos alunos. Abra a pasta `robo-laboratorio`. Você só vai editar [ferramentas.py](../robo-laboratorio/ferramentas.py) e [agente.py](../robo-laboratorio/agente.py). Os testes usam respostas controladas do Gemini e funcionam sem chave.
+Use a branch `atividade` ou o ZIP dos alunos. Abra o terminal em `robo-laboratorio` com a venv ativa. Você só vai editar [ferramentas.py](../robo-laboratorio/ferramentas.py) e [agente.py](../robo-laboratorio/agente.py). Nesta etapa, tudo funciona sem chave de API.
 
-## 1. Onde está o sensor? · 10 min
+## 1. Onde está o sensor? · 7 min
 
-Em `ferramentas.py`, localize o `TODO 1`. Implemente `consultar_item` para que o agente possa descobrir a localização, o peso e as regras de transporte de um objeto.
+O robô consegue consultar a própria posição. Mas como ele vai descobrir onde está o sensor ou o que precisa levar para buscar a amostra?
 
-- Use `@tool` e mantenha a assinatura tipada.
-- Escreva uma descrição que ajude o modelo a saber quando consultar a ficha e quais nomes usar.
-- Devolva a resposta do laboratório, inclusive quando o item for desconhecido.
+No **TODO 1** de `ferramentas.py`, implemente a ferramenta `consultar_item`. Ela deve receber o nome de um objeto e devolver a ficha do laboratório. Se o nome for desconhecido, preserve a resposta de recusa. Escreva uma descrição que ajude o modelo a escolher a ferramenta e a fornecer um nome válido.
+
+Ao consultar `sensor` no início da missão, você deve encontrar um objeto de peso 2, no almoxarifado, ainda pendente de entrega.
 
 <details>
-<summary>Dica para começar</summary>
+<summary>Dica 1 · Como o LangChain reconhece a ferramenta?</summary>
 
-Compare com `mover_para`. Onde está a descrição que o LangChain fornece ao modelo? Qual método de `lab` já sabe consultar a ficha?
+Volte ao [experimento com mover_para](conceitos.md). Observe o que aparece logo acima da função e onde fica a descrição que o modelo recebe.
 
 </details>
 
-Rode apenas o teste desta ferramenta.
+<details>
+<summary>Dica 2 · De onde vêm os dados?</summary>
+
+Procure em [laboratorio.py](../robo-laboratorio/laboratorio.py) o método que já reúne a localização, o peso e as condições de transporte. Como acessar esse método a partir da ferramenta?
+
+</details>
+
+Salve o arquivo e rode o teste da consulta.
 
 ```bash
 python -m unittest discover -s tests -p "test_agente.py" -k test_consultar_item
 ```
 
-Você deve ver um teste passando. Ele compara a ferramenta com o simulador para os três objetos e um nome inexistente.
+Um teste deve passar. Ele verifica os três objetos e um nome inexistente. **Mesmo com o teste passando, como uma descrição vaga poderia atrapalhar o Gemini?**
 
-## 2. Como pegar um objeto? · 10 min
+## 2. O sensor ainda cabe? · 10 min
 
-No `TODO 2`, transforme `recolher` em uma ferramenta. Descreva o que ela faz e encaminhe o pedido para o laboratório que recebeu em `criar_ferramentas(lab)`. As regras de capacidade, localização e transporte já estão em [laboratorio.py](../robo-laboratorio/laboratorio.py).
+A consulta do exercício anterior não movia objetos. No **TODO 2** de `ferramentas.py`, implemente `recolher` para que o agente possa alterar o inventário. Aproveite as regras de transporte que o simulador já verifica.
 
 <details>
-<summary>A coleta funcionou, mas o inventário continua vazio?</summary>
+<summary>Dica 1 · Quem decide se a coleta é permitida?</summary>
 
-Se você criar outro `Laboratorio()` dentro da ferramenta, o robô que recolheu o sensor será diferente daquele que consultou o estado. Verifique se todas as ferramentas usam o mesmo `lab`.
+Compare com a ferramenta de movimento. Onde o código verifica se o destino existe? Use a mesma divisão de responsabilidades para a coleta.
 
 </details>
+
+<details>
+<summary>Dica 2 · A coleta deu certo, mas o inventário continua vazio?</summary>
+
+Verifique se a coleta e a consulta acessam o mesmo laboratório. Criar outra instância dentro de uma ferramenta reinicia o estado para aquela operação.
+
+</details>
+
+Salve, digite `python` no terminal e execute os dois blocos na mesma sessão. Primeiro, pegue o suporte e vá até o almoxarifado.
+
+```python
+from laboratorio import Laboratorio
+from ferramentas import criar_ferramentas
+
+lab = Laboratorio()
+ferramentas = {f.name: f for f in criar_ferramentas(lab)}
+print(ferramentas["recolher"].invoke({"item": "suporte"}))
+print(ferramentas["mover_para"].invoke({"local": "almoxarifado"}))
+```
+
+**Antes de continuar, você acha que o robô consegue pegar o sensor agora?** Confira sua previsão.
+
+```python
+antes = ferramentas["consultar_estado"].invoke({})
+print(ferramentas["recolher"].invoke({"item": "sensor"}))
+depois = ferramentas["consultar_estado"].invoke({})
+print(antes["dados"])
+print(depois["dados"])
+```
+
+Explique o motivo da recusa. A posição ou o inventário mudou? Qual ação permitiria recolher o sensor na próxima tentativa?
+
+Digite `exit()` e rode os dois testes de ferramentas no terminal.
 
 ```bash
 python -m unittest discover -s tests -p "test_agente.py" -k TestFerramentas
 ```
 
-Os dois testes devem passar. O segundo usa as cinco ferramentas para consultar, buscar e entregar o sensor.
+Os dois devem passar. O segundo usa as cinco ferramentas para buscar e entregar o sensor.
 
-## 3. Quem decide a próxima ação? · 20 min
+## 3. Quem decide a próxima ação? · 23 min
 
-Abra `agente.py`. A função `criar_modelo()` já configura o Gemini 3.5 Flash-Lite, que aceita chamadas de ferramentas. Complete os três pontos marcados.
+Até aqui, você escolheu as ações e leu as respostas. Agora abra `agente.py` para passar essas decisões ao Gemini. A função `criar_modelo()` já configura o modelo.
 
-1. **TODO 3a.** Escreva `INSTRUCOES`. Oriente o agente a consultar o ambiente, pedir uma ação de cada vez, usar as observações, corrigir recusas e conferir as entregas antes de responder. Deixe a ordem das viagens em aberto.
-2. **TODO 3b.** Obtenha as cinco ferramentas para o laboratório desta missão.
-3. **TODO 3c.** Substitua a exceção pelo retorno de [`create_agent`](https://docs.langchain.com/oss/python/langchain/agents). Conecte o modelo, as ferramentas, as instruções e as proteções fornecidas.
+### 3.1. Defina o comportamento · 8 min
+
+O *system prompt* orienta o agente durante toda a missão. No **TODO 3a**, escreva `INSTRUCOES` com suas palavras. Use estas perguntas para revisar o texto.
+
+- Qual é o papel do agente e como ele descobre o que há no laboratório?
+- Como ele pode agir uma vez por rodada e aproveitar cada observação?
+- O que deve fazer depois de uma recusa como a do exercício 2?
+- Como deve verificar a meta e relatar entregas ou pendências?
+
+Se você escrever “pegue o suporte, vá à câmara fria, recolha a amostra”, já terá escolhido parte da rota. Deixe o agente decidir a ordem das viagens.
+
+### 3.2. Conecte as ferramentas · 5 min
+
+No **TODO 3b**, disponibilize as cinco ferramentas para o laboratório recebido por `criar_agente`. O que aconteceria se cada uma agisse sobre uma instância diferente?
 
 <details>
-<summary>Quais argumentos devo passar?</summary>
+<summary>Dica · Onde as ferramentas são reunidas?</summary>
 
-Passe `modelo` primeiro. Use `tools` para as ferramentas, `system_prompt` para as instruções e `middleware` para `protecoes`. O arquivo [middleware.py](../robo-laboratorio/middleware.py) recupera chamadas interrompidas e impede ações simultâneas.
+Revise as importações de `agente.py`. Qual função você usou para obter as ferramentas no experimento anterior?
 
 </details>
 
-## Confira antes de usar a API
+### 3.3. Monte o agente e teste · 10 min
+
+No **TODO 3c**, substitua a exceção pelo agente que o LangChain deve devolver a [main.py](../robo-laboratorio/main.py). Consulte a [documentação de create_agent](https://docs.langchain.com/oss/python/langchain/agents) e identifique qual objeto corresponde a cada parâmetro.
+
+| Parâmetro | Finalidade |
+|---|---|
+| `model` | Selecionar ações e produzir a resposta final |
+| `tools` | Disponibilizar as operações do laboratório |
+| `system_prompt` | Orientar o comportamento durante a missão |
+| `middleware` | Recuperar chamadas interrompidas e impedir ações simultâneas |
+
+<details>
+<summary>Dica 1 · O que já está pronto?</summary>
+
+Procure os objetos disponíveis dentro de `criar_agente` e a constante definida no TODO 3a. As proteções de [middleware.py](../robo-laboratorio/middleware.py) já estão agrupadas.
+
+</details>
+
+<details>
+<summary>Dica 2 · Quem inicia a missão?</summary>
+
+A função que você está completando deve devolver o agente configurado. O programa principal vai iniciar a execução e acompanhar as ferramentas.
+
+</details>
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-Procure **21 testes passando, sem testes ignorados**. Se aparecer `skipped`, confira se `INSTRUCOES` foi preenchida. A suíte verifica a integração. A próxima etapa mostra como o Gemini interpreta o que você escreveu.
+Confira se **os 21 testes passaram sem nenhum ignorado**. Se aparecer `skipped`, verifique se você preencheu `INSTRUCOES`. Os testes usam respostas controladas. Na próxima etapa você vai observar como o Gemini interpreta suas instruções.
 
 ---
 

@@ -5,8 +5,7 @@ from ferramentas import criar_ferramentas
 from middleware import recuperar_gemini, uma_por_vez
 
 LIMITE = 48  # Passos do grafo, incluindo decisões e execução das ferramentas.
-# TODO 3a: oriente a consulta de informações, o uso das observações,
-# a reação a recusas e a confirmação das entregas. Evite ditar uma rota.
+# TODO 3a: Defina como o agente deve conduzir a missão.
 INSTRUCOES = ""
 
 
@@ -21,9 +20,8 @@ def criar_agente(lab):
     modelo = criar_modelo()
     protecoes = [recuperar_gemini, uma_por_vez]
 
-    # TODO 3b: obtenha as cinco ferramentas com criar_ferramentas(lab).
+    # TODO 3b: Disponibilize as ferramentas desta missão.
     ferramentas = []
 
-    # TODO 3c: substitua a exceção pelo retorno de create_agent.
-    # Passe modelo, tools, system_prompt e middleware. Use protecoes no middleware.
+    # TODO 3c: Devolva o agente pronto para receber a missão.
     raise NotImplementedError("Complete a montagem do agente.")
