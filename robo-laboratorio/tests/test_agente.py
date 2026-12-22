@@ -5,7 +5,9 @@ import unittest
 from contextlib import redirect_stdout
 from unittest.mock import patch
 
+import httpx
 from google.genai import types
+from google.genai.errors import ClientError, ServerError
 
 import main
 from agente import INSTRUCOES
@@ -39,6 +41,8 @@ class TestAgente(unittest.TestCase):
         def responder(**pedido):
             pedidos.append(pedido)
             lote = rodadas[len(pedidos) - 1]
+            if isinstance(lote, Exception):
+                raise lote
             partes = [types.Part.from_function_call(name=nome, args=args)
                       for nome, args in lote]
             if not partes:
@@ -64,6 +68,48 @@ class TestAgente(unittest.TestCase):
         for pedido in pedidos:
             self.assertTrue(pedido["model"].endswith("gemini-3.5-flash-lite"))
         return codigo, saida.getvalue(), lab, pedidos
+
+    @patch("agente.sleep")
+    def test_recupera_sem_repetir_coleta(self, pausa):
+        codigo, texto, lab, pedidos = self.rodar([
+            [("recolher", {"item": "suporte"})],
+            ServerError(503, {}), httpx.ReadTimeout("teste"), [],
+        ])
+        self.assertEqual(codigo, 3, texto)
+        self.assertEqual(lab.inventario, ["suporte"])
+        self.assertIn("Total de chamadas solicitadas: 1", texto)
+        self.assertEqual(pedidos[1]["contents"], pedidos[3]["contents"])
+        self.assertEqual([c.args[0] for c in pausa.call_args_list], [3, 6])
+
+    @patch("agente.sleep")
+    def test_limite_temporario(self, pausa):
+        erro = ClientError(429, {"error": {"details": [{"retryDelay": "17s"}]}})
+        codigo, texto, _, _ = self.rodar([erro, []])
+        self.assertEqual(codigo, 3, texto)
+        pausa.assert_called_once_with(18)
+
+    @patch("agente.sleep")
+    def test_cota_diaria(self, pausa):
+        erro = ClientError(429, {"error": {"message": "RequestsPerDay, retry in 15s"}})
+        codigo, texto, _, _ = self.rodar([erro])
+        self.assertEqual(codigo, 1)
+        self.assertIn("verifique a cota", texto)
+        pausa.assert_not_called()
+
+    @patch("agente.sleep")
+    def test_esgota_tentativas(self, pausa):
+        codigo, texto, _, _ = self.rodar([ServerError(503, {}) for _ in range(4)])
+        self.assertEqual(codigo, 1)
+        self.assertIn("Tentativas esgotadas", texto)
+        self.assertEqual(pausa.call_count, 3)
+
+    @patch("agente.sleep")
+    def test_nao_repete_erro_de_cliente(self, pausa):
+        for status in (400, 403, 429):
+            with self.subTest(status=status):
+                codigo, _, _, _ = self.rodar([ClientError(status, {})])
+                self.assertEqual(codigo, 1)
+        pausa.assert_not_called()
 
     def test_recusa_e_relato_falso(self):
         codigo, texto, lab, pedidos = self.rodar([[("recolher", {"item": "sensor"})], []])
