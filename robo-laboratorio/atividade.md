@@ -1,18 +1,65 @@
 # Plantão no laboratório
 
-A equipe de análise aguarda dois materiais. O robô começa na base, com dois espaços livres. Ele se move diretamente entre a base, o almoxarifado, a câmara fria e a bancada de análise. O suporte representa a refrigeração durante o transporte.
+## Introdução
+
+Imagine que você está de plantão em um laboratório e recebe o seguinte pedido da equipe de análise.
 
 > Prepare a bancada de análise: entregue uma amostra refrigerada e um sensor óptico. Use os equipamentos necessários e respeite as condições de transporte.
 
-Ao final, você deverá conectar ferramentas, explicar o ciclo ReAct e justificar uma decisão observável com evidências do simulador.
+Quem vai buscar os materiais é um robô. Ele começa na base, ao lado de um suporte de transporte, e pode se deslocar diretamente entre os quatro locais do laboratório.
 
-## Da percepção à ação
+| Local | O que há lá no início |
+|---|---|
+| Base | Robô e suporte de transporte |
+| Almoxarifado | Sensor óptico |
+| Câmara fria | Amostra refrigerada |
+| Bancada de análise | Espaço reservado para as entregas |
 
-ReAct é um padrão de interação. O modelo interpreta a missão e as observações disponíveis, escolhe uma ação com argumentos e recebe uma nova observação. O LangChain é o framework que coordena essa repetição. Quando o modelo responde sem pedir ferramentas, o ciclo termina. O programa também pode interrompê-lo por limite ou erro. Não há treinamento por reforço.
+O robô tem dois espaços de carga. O sensor ocupa os dois. A amostra ocupa um, mas precisa viajar no suporte para se manter refrigerada. O suporte ocupa o outro espaço.
 
-O agente combina o modelo, as instruções e as ferramentas. O ambiente é o laboratório em Python. Consultas são formas de percepção. Mover, recolher e depositar alteram o ambiente quando válidos. O modelo conhece o que aparece nas mensagens, sem acesso direto aos atributos do laboratório. O registro mostra ações e resultados, sem revelar raciocínio privado.
+**Antes de abrir o código, o que você faria primeiro?** Pegaria o suporte que está ao lado do robô ou seguiria direto para o almoxarifado? Escolha uma opção e pense em como ela afeta a primeira viagem.
 
-Por exemplo, se a ficha indicar peso 2 e o estado mostrar apenas um espaço livre, que ação você reconsideraria? Uma recusa também é uma observação. Ela informa o que impede a operação e preserva o estado anterior.
+Nesta atividade, você vai construir um agente que decide como cumprir essa missão. Ao final, você deverá conseguir conectar as ferramentas do robô ao agente, explicar o ciclo ReAct e identificar uma observação que influenciou uma decisão.
+
+## Da busca com a aiGymInsper ao ReAct
+
+Lembra de como a gente começava um problema de busca na disciplina? Antes de escolher entre busca em largura e A*, precisávamos definir como representar um estado, quais ações geravam novos estados e como reconhecer que a meta tinha sido alcançada.
+
+Vamos aplicar essas mesmas perguntas ao robô. Suponha que ele esteja na base com o inventário vazio. Entre os estados que `successors()` poderia gerar na aiGymInsper, vamos considerar dois.
+
+- Em um deles, o robô continua na base e carrega o suporte.
+- Em outro, o robô está no almoxarifado com o inventário vazio.
+
+O algoritmo de busca pode explorar as duas possibilidades sem mover o robô. Já no nosso laboratório, quando o agente executa `recolher("suporte")` com sucesso, o suporte passa a ocupar um espaço. Se o robô for buscar o sensor em seguida, vai precisar liberar esse espaço antes da coleta.
+
+### Quem escolhe a próxima ação?
+
+Na busca em largura, o algoritmo expande primeiro os nós de menor profundidade. No A*, o custo acumulado e uma estimativa do custo restante orientam a escolha. Aqui, um **modelo de linguagem** (LLM, na sigla em inglês), o Gemini, recebe a missão, as descrições das ferramentas e o histórico da execução. A cada rodada, ele pode solicitar uma ferramenta ou apresentar uma resposta final.
+
+O **ReAct** combina raciocínio e ação (*reasoning* e *acting*). O agente usa as informações disponíveis para escolher uma ação, recebe o resultado como observação e pode rever sua próxima decisão. O **LangChain** é o framework que coordena esse ciclo. Ele encaminha a solicitação à função Python correspondente e devolve o resultado ao modelo.
+
+Veja um trecho resumido de uma execução real do robô.
+
+| Etapa | Registro |
+|---|---|
+| Ação | `consultar_item("sensor óptico")` |
+| Observação | Item desconhecido. Opções disponíveis: `sensor`, `amostra`, `suporte`. |
+| Ação seguinte | `consultar_item("sensor")` |
+| Nova observação | O sensor está no almoxarifado e ocupa dois espaços. |
+
+A primeira consulta foi recusada. A posição e a carga do robô continuaram iguais, mas o agente recebeu uma informação nova. **Que parte da resposta permitiu corrigir a consulta?**
+
+### Como os conceitos da disciplina aparecem no código?
+
+| Conceito | Na aiGymInsper | No laboratório |
+|---|---|---|
+| Estado | Uma instância de `State` representa uma configuração do problema. | A instância de `Laboratorio` registra a posição do robô, a localização dos objetos e as entregas. |
+| Ações e transições | `successors()` gera os estados que podem resultar das ações. | `mover_para`, `recolher` e `depositar` pedem mudanças ao simulador, que verifica as regras. |
+| Objetivo | `is_goal()` verifica se um estado satisfaz a meta. | `concluida()` verifica se a amostra e o sensor foram entregues. |
+
+O simulador conhece a localização de todos os itens desde o início. O Gemini só recebe o que aparece nas mensagens, incluindo os resultados de `consultar_estado()` e `consultar_item()`. Essas consultas funcionam como percepções do agente.
+
+Quando o modelo envia uma resposta final, o ciclo termina. Para saber se a missão deu certo, o programa ainda precisa consultar `concluida()`. Durante a execução, compare o relato do agente com as entregas registradas pelo simulador.
 
 ## Roteiro de 120 minutos
 
